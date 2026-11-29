@@ -18,8 +18,11 @@ from typing import (
 )
 
 import pyrogram
-from pyrogram import raw, utils, types
 from pyrogram.types import InputRichMessage
+from pyrogram import (
+    raw,
+    utils
+)
 from pyrogram.errors import (
     FloodWait,
     FilePartMissing,
@@ -181,48 +184,35 @@ async def send_changelog_text(
     message: pyrogram.types.Message | None = None
     reply_parameters = pyrogram.types.ReplyParameters(message_id=reply_to_message_id) if reply_to_message_id else None
     config = rc.cached_config()
+    button_rows = [
+        [
+            (BotButton.PAY, 'success',
+             'https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png'),
+            (BotButton.PROXY_SELLER, 'danger', config.get('proxy_seller', rc.DEFAULT_PROXY_SELLER))
+        ],
+        [
+            (BotButton.SEARCH, 'danger', config.get('referral', rc.DEFAULT_REFERRAL)),
+            (BotButton.VIDEO_TUTORIAL, 'primary', config.get('video_tutorial', rc.DEFAULT_VIDEO_TUTORIAL))
+        ],
+        [
+            (BotButton.GITHUB, None, config.get('github', rc.DEFAULT_GITHUB) + '/releases')
+        ]
+    ]
+    button_lines = []
+    for button_row in button_rows:
+        button_lines.append('<tg-button-row>')
+        for text, style, url in button_row:
+            style_attr = f' style="{style}"' if style else ''
+            button_lines.append(f'<tg-button type="url"{style_attr} url="{url}">{text}</tg-button>')
+        button_lines.append('</tg-button-row>')
+    buttons = '\n'.join(button_lines)
+    content = f'{ensure_heading_newlines(dedent_markdown_tables(changelog))}\n\n{buttons}'
     while True:
         try:
             message = await client.send_rich_message(
                 chat_id=chat_id,
-                rich_message=InputRichMessage(markdown=ensure_heading_newlines(dedent_markdown_tables(changelog)),
-                                              skip_entity_detection=True),
-                reply_parameters=reply_parameters,
-                reply_markup=types.InlineKeyboardMarkup(
-                    [
-                        [
-                            types.InlineKeyboardButton(
-                                text=BotButton.PAY,
-                                url='https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png',
-                                style=pyrogram.enums.ButtonStyle.SUCCESS
-                            ),
-                            types.InlineKeyboardButton(
-                                text=BotButton.PROXY_SELLER,
-                                url=config.get('proxy_seller', rc.DEFAULT_PROXY_SELLER),
-                                style=pyrogram.enums.ButtonStyle.DANGER
-                            )
-                        ],
-                        [
-                            types.InlineKeyboardButton(
-                                text=BotButton.SEARCH,
-                                url=config.get('referral', rc.DEFAULT_REFERRAL),
-                                style=pyrogram.enums.ButtonStyle.DANGER),
-                            types.InlineKeyboardButton(
-                                text=BotButton.VIDEO_TUTORIAL,
-                                url=config.get('video_tutorial', rc.DEFAULT_VIDEO_TUTORIAL),
-                                style=pyrogram.enums.ButtonStyle.PRIMARY
-                            )
-                        ],
-                        [
-                            types.InlineKeyboardButton(
-                                text=BotButton.GITHUB,
-                                url=config.get('github', rc.DEFAULT_GITHUB) + '/releases',
-                                style=pyrogram.enums.ButtonStyle.DEFAULT
-                            )
-                        ]
-
-                    ]
-                )
+                rich_message=InputRichMessage(markdown=content, skip_entity_detection=True),
+                reply_parameters=reply_parameters
             )
         except FloodWait as _e:
             logging.info(f'发送请求频繁,需等待{_e.value}秒后重试。')
