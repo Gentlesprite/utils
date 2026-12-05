@@ -187,7 +187,7 @@ async def send_changelog_text(
     button_rows = [
         [
             (BotButton.PAY, 'success',
-             'https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png'),
+             'https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/tree/main?tab=readme-ov-file#80%E6%94%AF%E6%8C%81%E4%BD%9C%E8%80%85'),
             (BotButton.PROXY_SELLER, 'danger', config.get('proxy_seller', rc.DEFAULT_PROXY_SELLER))
         ],
         [
