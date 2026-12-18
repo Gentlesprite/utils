@@ -7,7 +7,7 @@ import os
 import re
 import subprocess
 
-VERSION_PATH = ('module', '__init__.py')
+VERSION_PATH = ('trmd', '__init__.py')
 VERSION_NAME = '__version__'
 VERSION_PATTERN = re.compile(rf"{VERSION_NAME} = '(.*?)'")
 PYPROJECT_PATH = ('pyproject.toml',)

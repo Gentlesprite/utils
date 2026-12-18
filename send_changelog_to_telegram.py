@@ -41,9 +41,9 @@ sys.path.insert(0, PROJECT_ROOT)
 sys.argv = [os.path.join(PROJECT_ROOT, 'main.py'), '--quiet']
 
 try:
-    from module.remote import rc  # noqa.
-    from module.task import UploadTask  # noqa.
-    from module.client import TelegramRestrictedMediaDownloaderClient  # noqa.
+    from trmd.remote import rc  # noqa.
+    from trmd.task import UploadTask  # noqa.
+    from trmd.client import TelegramRestrictedMediaDownloaderClient  # noqa.
     from .detect_system_proxy import resolve_proxy  # noqa.
 except ImportError as e:
     print(f'缺少必要环境,原因:"{e}"。')

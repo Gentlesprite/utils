@@ -448,12 +448,12 @@ class ReadmeToPDF:
 
     @staticmethod
     def read_project_version() -> Optional[str]:
-        """读取module/__init__.py中的版本号。"""
-        init_path: str = os.path.join(PROJECT_ROOT, 'module', '__init__.py')
+        """读取trmd/__init__.py中的版本号。"""
+        init_path: str = os.path.join(PROJECT_ROOT, 'trmd', '__init__.py')
         with open(init_path, 'r', encoding='UTF-8') as init_file:
             matched = re.search(r"^__version__\s*=\s*'([^']+)'", init_file.read(), re.MULTILINE)
         if matched is None:
-            logging.error('未能从module/__init__.py读取到__version__。')
+            logging.error('未能从trmd/__init__.py读取到__version__。')
             return None
         return matched.group(1)
 

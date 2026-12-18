@@ -8,7 +8,7 @@ import re
 import subprocess
 from datetime import datetime
 
-DATATIME_PATH = ('module', '__init__.py')
+DATATIME_PATH = ('trmd', '__init__.py')
 DATATIME_NAME = '__update_date__'
 DATETIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 DATETIME_PATTERN = re.compile(rf"{DATATIME_NAME} = '(.*?)'")
