@@ -43,7 +43,7 @@ sys.argv = [os.path.join(PROJECT_ROOT, 'trmd', '__main__.py'), '--quiet']
 try:
     from trmd.remote import rc  # noqa.
     from trmd.task import UploadTask  # noqa.
-    from trmd.client import TelegramRestrictedMediaDownloaderClient  # noqa.
+    from trmd.client import TRMDClient  # noqa.
     from .detect_system_proxy import resolve_proxy  # noqa.
 except ImportError as e:
     print(f'缺少必要环境,原因:"{e}"。')
@@ -103,7 +103,7 @@ def get_latest_note_path() -> str:
 
 
 def get_client(telegram_config: TelegramConfig) -> pyrogram.Client:
-    return TelegramRestrictedMediaDownloaderClient(
+    return TRMDClient(
         name=telegram_config.name,
         api_id=telegram_config.api_id,
         api_hash=telegram_config.api_hash,
