@@ -85,25 +85,25 @@ def current_output_version() -> str:
     if not os.path.isdir(OUTPUT_DIRECTORY):
         return ''
     for name in sorted(os.listdir(OUTPUT_DIRECTORY)):
-        if name.lower().endswith('.rar'):
+        if name.lower().endswith('.zip'):
             return normalize_version(name)
     return ''
 
 
 def download_assets(assets: list, token: str = '', proxy: str = '') -> None:
-    """下载最新release的.rar;以sha256(而非文件名版本)决定是否需要重新下载。
+    """下载最新release的.zip;以sha256(而非文件名版本)决定是否需要重新下载。
 
     规则:
-      1. 先清理output里不属于本次release的.rar(历史版本残留),避免其被一并发送;
+      1. 先清理output里不属于本次release的.zip(历史版本残留),避免其被一并发送;
       2. 本地已存在同名文件时比对sha256:一致则跳过下载,不一致(或远程未提供digest)
          则删除后重新下载。
     """
     os.makedirs(OUTPUT_DIRECTORY, exist_ok=True)
     keep: set = {str(asset['name']) for asset in assets}
     for name in os.listdir(OUTPUT_DIRECTORY):
-        if name.lower().endswith('.rar') and name not in keep:
+        if name.lower().endswith('.zip') and name not in keep:
             os.remove(os.path.join(OUTPUT_DIRECTORY, name))
-            logging.info(f'已清理不属于本次release的rar:"{name}"。')
+            logging.info(f'已清理不属于本次release的zip:"{name}"。')
     for asset in assets:
         name: str = asset['name']
         url: str = asset['browser_download_url']
@@ -169,23 +169,23 @@ def download(
         return result
     tag: str = release.get('tag_name') or ''
     latest_version: str = normalize_version(tag)
-    rar_assets = [a for a in (release.get('assets') or []) if str(a.get('name', '')).lower().endswith('.rar')]
-    logging.info(f'仓库最新release:{tag or "(无)"},含{len(rar_assets)}个.rar资产。')
-    # 下载前先检查output现有.rar的版本。
+    zip_assets = [a for a in (release.get('assets') or []) if str(a.get('name', '')).lower().endswith('.zip')]
+    logging.info(f'仓库最新release:{tag or "(无)"},含{len(zip_assets)}个.zip资产。')
+    # 下载前先检查output现有.zip的版本。
     current_version: str = current_output_version()
-    logging.info(f'output当前.rar版本:{current_version or "(无)"}。')
-    if not rar_assets:
-        logging.info('最新release里没有.rar资产,跳过下载。')
+    logging.info(f'output当前.zip版本:{current_version or "(无)"}。')
+    if not zip_assets:
+        logging.info('最新release里没有.zip资产,跳过下载。')
     elif not current_version:
-        logging.info('output没有.rar,直接下载最新版本。')
-        download_assets(rar_assets, github_token, proxy)
+        logging.info('output没有.zip,直接下载最新版本。')
+        download_assets(zip_assets, github_token, proxy)
     elif current_version != latest_version:
         logging.info(f'output版本({current_version})不是最新({latest_version}),下载最新版本。')
-        download_assets(rar_assets, github_token, proxy)
+        download_assets(zip_assets, github_token, proxy)
     else:
         logging.info(f'output已是最新版本({current_version}),跳过下载。')
     # 下载完成后,用GitHub给的sha256(资产digest字段)校验本地文件是否一致。
-    digest_map = {a['name']: a.get('digest', '') for a in rar_assets if a.get('digest')}
+    digest_map = {a['name']: a.get('digest', '') for a in zip_assets if a.get('digest')}
     if verify_sha256(digest_map):
         result = DownloadResult(status=True, version=latest_version, digest_map=digest_map)
         logging.info(f'校验通过:文件sha256与远程一致,结果:"{result}"。')

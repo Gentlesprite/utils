@@ -114,13 +114,13 @@ def get_client(telegram_config: TelegramConfig) -> pyrogram.Client:
     )
 
 
-def get_rar_paths() -> list:
+def get_zip_paths() -> list:
     if not os.path.isdir(OUTPUT_DIRECTORY):
         return []
     return sorted(
         os.path.join(OUTPUT_DIRECTORY, name)
         for name in os.listdir(OUTPUT_DIRECTORY)
-        if name.lower().endswith('.rar') and os.path.isfile(os.path.join(OUTPUT_DIRECTORY, name))
+        if name.lower().endswith('.zip') and os.path.isfile(os.path.join(OUTPUT_DIRECTORY, name))
     )
 
 
@@ -318,21 +318,21 @@ async def upload_file_with_cache(client: pyrogram.Client, chat_id, path: str, ma
             continue
 
 
-async def upload_rar_media(client: pyrogram.Client, chat_id) -> pyrogram.types.Message | None:
-    rar_paths = get_rar_paths()
-    if not rar_paths:
-        logging.info(f'未在"{OUTPUT_DIRECTORY}"下找到任何.rar文件,跳过上传。')
+async def upload_zip_media(client: pyrogram.Client, chat_id) -> pyrogram.types.Message | None:
+    zip_paths = get_zip_paths()
+    if not zip_paths:
+        logging.info(f'未在"{OUTPUT_DIRECTORY}"下找到任何.zip文件,跳过上传。')
         return None
     UploadTask.DIRECTORY_NAME = os.path.join(UploadTask.DIRECTORY_NAME, str(client.me.id))
     client.save_file_semaphore = asyncio.Semaphore(1)
-    logging.info(f'正在上传{len(rar_paths)}个.rar文件到"{chat_id}"。')
+    logging.info(f'正在上传{len(zip_paths)}个.zip文件到"{chat_id}"。')
     documents = []
-    for path in rar_paths:
+    for path in zip_paths:
         media = await upload_file_with_cache(client, chat_id, path)
         if media is not None:
             documents.append(media)
     if not documents:
-        logging.warning('没有可上传的.rar文件。')
+        logging.warning('没有可上传的.zip文件。')
         return None
     multi_media = [
         raw.types.InputSingleMedia(media=media, random_id=client.rnd_id(), message='')
@@ -353,7 +353,7 @@ async def upload_rar_media(client: pyrogram.Client, chat_id) -> pyrogram.types.M
         break
     messages = await utils.parse_messages(client, result)
     album_message: pyrogram.types.Message | None = messages[0] if messages else None
-    logging.info(f'已上传{len(documents)}个.rar文件至"{chat_id}"。')
+    logging.info(f'已上传{len(documents)}个.zip文件至"{chat_id}"。')
     return album_message
 
 
@@ -366,7 +366,7 @@ async def send_release(
     client = get_client(telegram_config)
     await client.start()
     try:
-        album_message = await upload_rar_media(client, chat_id)
+        album_message = await upload_zip_media(client, chat_id)
         changelog = read_changelog(release_note_path=release_note_path)
         if changelog:
             await send_changelog_text(
