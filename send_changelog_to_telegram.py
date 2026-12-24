@@ -38,7 +38,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(PROJECT_ROOT)
 sys.path.insert(0, PROJECT_ROOT)
 
-sys.argv = [os.path.join(PROJECT_ROOT, 'trmd', '__main__.py'), '--quiet']
+sys.argv = [os.path.join(PROJECT_ROOT, 'trmd', '__main__.py')]
 
 try:
     from trmd.remote import rc  # noqa.
