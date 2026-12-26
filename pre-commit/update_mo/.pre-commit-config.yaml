@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: update_mo
+        name: Compile .po to .mo
+        entry: python scripts/update_mo.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [ pre-commit ]
